@@ -1,0 +1,45 @@
+{
+  "_comment": "ILLUSTRATIVE, placeholder-only. Shows the shape of a local-first gateway config; it is not the real schema of any release.",
+  "gateway": {
+    "bind": "127.0.0.1",
+    "port": 18789,
+    "auth": { "token": "<YOUR_GATEWAY_TOKEN>" }
+  },
+  "models": {
+    "providers": {
+      "local-llm": {
+        "baseUrl": "http://127.0.0.1:<DECISION_CONTROLLER_PORT>/v1",
+        "apiKey": "<YOUR_API_KEY>"
+      }
+    },
+    "primary": "<DAILY_DRIVER_MODEL_ID>",
+    "fallback": "<FALLBACK_MODEL_ID>",
+    "compaction": "<DAILY_DRIVER_MODEL_ID>"
+  },
+  "agents": {
+    "main":         { "subagents": { "allowAgents": ["coder", "researcher", "reviewer", "goal-builder"], "requireAgentId": true },
+                      "tools": { "allow": ["eve_self_delegate"] } },
+    "coder":        { "mode": "write-capable single lane" },
+    "researcher":   { "mode": "read_only" },
+    "reviewer":     { "mode": "read_only" },
+    "goal-builder": { "mode": "planning" }
+  },
+  "plugins": {
+    "self-delegate": { "enabled": true, "config": { "agents": ["main"], "endpoint": "http://127.0.0.1:<ORCHESTRATOR_PORT>/delegation/run" } },
+    "output-guard":  { "enabled": true },
+    "final-gate":    { "enabled": true },
+    "tool-preflight":{ "enabled": true, "loopLimit": 4 }
+  },
+  "mcp": {
+    "servers": {
+      "<SERVER_NAME>": { "command": "<ABSOLUTE_PATH_TO_PINNED_BINARY>", "args": [] }
+    }
+  },
+  "guards": {
+    "modelGuard": { "policy": "<STATE_DIR>/model-supply-chain-policy.json", "failClosed": true },
+    "mcpGuard":   { "policy": "<STATE_DIR>/mcp-supply-chain-policy.json",   "failClosed": true },
+    "killSwitchFile": "~/<STATE_DIR>/KILL_SWITCH"
+  },
+  "trading": { "broker": "paper", "mode": "paper_only" },
+  "alerts": { "desktop": true, "phoneTopic": "<YOUR_NTFY_TOPIC>" }
+}

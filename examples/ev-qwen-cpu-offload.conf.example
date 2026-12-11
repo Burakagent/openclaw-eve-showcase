@@ -1,0 +1,9 @@
+# ~/.config/systemd/user/<SMALL_TIER_UNIT>.service.d/20-cpu-offload.conf   (TEMPLATE drop-in)
+# Moves the 0.8B small tier fully to CPU: 0 GPU layers AND the GPU hidden from the process,
+# so no CUDA context, compute buffers or KV cache land in VRAM (measured: 0 MiB).
+# Rollback: delete this file, `systemctl --user daemon-reload`, restart the unit.
+[Service]
+Environment=SMALL_TIER_NGL=0
+Environment=SMALL_TIER_THREADS=12
+Environment=SMALL_TIER_THREADS_BATCH=12
+Environment=CUDA_VISIBLE_DEVICES=

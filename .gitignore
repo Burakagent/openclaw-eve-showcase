@@ -1,0 +1,24 @@
+# Never commit real configuration, secrets or runtime data
+*.env
+.env*
+*.key
+*.pem
+*.token
+secrets/
+secrets.toml
+*.sqlite
+*.sqlite3
+*.db
+*.log
+*.gguf
+*.safetensors
+KILL_SWITCH
+__pycache__/
+node_modules/
+.venv/
+venv/
+*.bak
+*.swp
+.DS_Store
+# Local-only publishing notes
+PUBLISH_CHECKLIST.md

@@ -1,0 +1,19 @@
+# ~/.config/systemd/user/ev-paper-trader.service   (TEMPLATE)
+# One PAPER-ONLY corridor cycle: analyse -> signal -> risk filter -> paper ledger.
+[Unit]
+Description=PAPER-ONLY trading loop: one corridor cycle over the configured watchlist
+# Layer 1 of the kill-switch check (layer 2 + paper_only/policy preflight run inside the script, fail-closed).
+ConditionPathExists=!%h/<STATE_DIR>/KILL_SWITCH
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/<CORE_DIR>
+ExecStart=/usr/bin/python3 %h/<CORE_DIR>/run_paper_loop.py --paper
+Environment=PYTHONUNBUFFERED=1
+Environment=TRADER_MODE=paper_only
+TimeoutStartSec=300
+Nice=10
+CPUQuota=50%
+NoNewPrivileges=yes
+UMask=0077

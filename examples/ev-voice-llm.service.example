@@ -1,0 +1,28 @@
+# ~/.config/systemd/user/ev-voice-llm.service   (TEMPLATE — replace every <PLACEHOLDER>)
+# Dedicated, permanently resident voice LLM. Runs beside the daily driver so the voice loop never waits
+# on the main slot and never triggers a GPU swap. Not managed by the llama.cpp router.
+# The model-guard check in ExecStartPre makes the service fail closed if the model is not pinned/approved.
+[Unit]
+Description=Dedicated voice LLM (Qwen3.5-4B Q4_K_M, resident on GPU, 127.0.0.1:<VOICE_LLM_PORT>)
+After=network.target
+
+[Service]
+Type=simple
+Environment=LD_LIBRARY_PATH=%h/<CUDA_RUNTIME_DIR>
+ExecStartPre=/usr/bin/python3 %h/<GUARD_DIR>/model-guard.py activate-check --fast <MODEL_DIR>/Qwen3.5-4B-Q4_K_M.gguf
+ExecStart=<LLAMA_SERVER_BIN> \
+  --model <MODEL_DIR>/Qwen3.5-4B-Q4_K_M.gguf \
+  --alias qwen3.5-4b-voice \
+  --host 127.0.0.1 --port <VOICE_LLM_PORT> \
+  --ctx-size 16384 --parallel 1 \
+  --n-gpu-layers 99 --device CUDA0 \
+  --flash-attn on --cache-type-k q8_0 --cache-type-v q8_0 \
+  --threads 4 --threads-batch 4 \
+  --jinja --reasoning off --cont-batching --metrics --no-webui
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+UMask=0077
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,17 @@
+# ~/.config/systemd/user/ev-paper-trader.timer   (TEMPLATE)
+# Hourly paper-only cycle, 2 minutes after each 1h bar close.
+# Install DISABLED. Enable only after an explicit human decision:
+#   systemctl --user enable --now ev-paper-trader.timer
+# Stop at any time:
+#   systemctl --user disable --now ev-paper-trader.timer
+[Unit]
+Description=Hourly PAPER-ONLY trading-loop cycle
+
+[Timer]
+OnCalendar=*-*-* *:02:00
+AccuracySec=30s
+Persistent=false
+Unit=ev-paper-trader.service
+
+[Install]
+WantedBy=timers.target

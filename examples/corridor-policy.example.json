@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "policy_id": "narrow-profit-corridor-example",
+  "mode": "paper_only",
+  "live_trading_enabled": false,
+  "require_owner_approval_for_live": true,
+  "require_pre_trade_rule_check": true,
+  "kill_switch_file": "~/<STATE_DIR>/KILL_SWITCH",
+  "kill_switch_check_mandatory": true,
+  "currency": "EUR",
+  "allow_short": false,
+  "max_position_pct_equity": 2.0,
+  "max_risk_per_trade_pct": 0.5,
+  "max_daily_loss_pct": 1.5,
+  "max_open_positions": 3,
+  "corridor": {
+    "stop_loss_pct":   { "min": 0.3, "max": 1.5 },
+    "take_profit_pct": { "min": 0.5, "max": 3.0 },
+    "min_rr_ratio": 1.5
+  },
+  "allowed_regimes": ["trend_up", "range", "low_volatility"],
+  "min_confidence": 0.65,
+  "max_entry_deviation_pct": 0.5,
+  "approval_ttl_seconds": 60,
+  "corridor_rules": {
+    "symbol_allowlist": ["BTCUSDT", "ETHUSDT", "AAPL"],
+    "max_notional_eur": 1000.0,
+    "min_notional_eur": 10.0,
+    "max_trades_per_day": 6,
+    "max_spread_pct": 0.10,
+    "max_atr_pct": 2.5,
+    "max_signal_age_s": 900,
+    "cash_buffer_pct": 0.5
+  }
+}
